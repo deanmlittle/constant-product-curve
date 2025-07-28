@@ -1,5 +1,7 @@
-use std::error::Error;
-use std::fmt;
+#![no_std]
+
+use core::error::Error;
+use core::fmt;
 
 macro_rules! assert_non_zero {
     ($array:expr) => {
@@ -217,7 +219,7 @@ impl ConstantProduct {
     // Calculate the withdraw amount of X from swapping in Y
     // ΔX = X₁ - X₂
     pub fn delta_x_from_y_swap_amount(x: u64, y: u64, a: u64) -> Result<u64, CurveError> {
-        Ok(x.checked_sub(Self::x2_from_y_swap_amount(x,y,a)?).ok_or(CurveError::Overflow)?)
+        x.checked_sub(Self::x2_from_y_swap_amount(x,y,a)?).ok_or(CurveError::Overflow)
     }
 
     // Calculate difference in Y from swapping in X

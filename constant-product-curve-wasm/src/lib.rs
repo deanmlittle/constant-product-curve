@@ -1,6 +1,8 @@
+#![no_std]
+
 use wasm_bindgen::prelude::*;
-use std::error::Error;
-use std::fmt;
+use core::error::Error;
+use core::fmt;
 use constant_product_curve;
 
 #[wasm_bindgen]
