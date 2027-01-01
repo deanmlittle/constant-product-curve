@@ -265,8 +265,8 @@ impl ConstantProduct {
             },
             LiquidityPair::Y => {
                 (
-                    Self::x2_from_y_swap_amount(self.x, self.y, a)?,
-                    self.y.checked_add(a).ok_or(CurveError::Overflow)?,
+                    Self::x2_from_y_swap_amount(self.x, self.y, a2)?,
+                    self.y.checked_add(a2).ok_or(CurveError::Overflow)?,
                     Self::delta_x_from_y_swap_amount(self.x, self.y, a2)?,
                 )
             }
@@ -297,9 +297,9 @@ impl ConstantProduct {
                 (x2, y2, delta_y)
             }
             LiquidityPair::Y => {
-                let x2 = Self::x2_from_y_swap_amount(self.x, self.y, a)?;
-                let y2 = self.y.checked_add(a).ok_or(CurveError::Overflow)?;
-                let delta_x = Self::delta_x_from_y_swap_amount(self.x, self.y, a)?;
+                let x2 = Self::x2_from_y_swap_amount(self.x, self.y, a2)?;
+                let y2 = self.y.checked_add(a2).ok_or(CurveError::Overflow)?;
+                let delta_x = Self::delta_x_from_y_swap_amount(self.x, self.y, a2)?;
                 (x2, y2, delta_x)
             }
         };
@@ -411,6 +411,28 @@ mod tests {
         assert_eq!(res.fee, 1);
         assert_eq!(c.x, 24);
         assert_eq!(c.y, 25);
+    }
+
+    #[test]
+    fn swap_unsafe_is_symmetric_with_fee() {
+        let mut a = ConstantProduct::init(1_000_000, 1_000_000, 0, 100, None).unwrap();
+        let mut b = ConstantProduct::init(1_000_000, 1_000_000, 0, 100, None).unwrap();
+        let x_in = a.swap_unsafe(LiquidityPair::X, 100_000).unwrap();
+        let y_in = b.swap_unsafe(LiquidityPair::Y, 100_000).unwrap();
+        assert_eq!(x_in.withdraw, y_in.withdraw);
+        assert_eq!(a.x, b.y);
+        assert_eq!(a.y, b.x);
+    }
+
+    #[test]
+    fn swap_is_symmetric_with_fee() {
+        let mut a = ConstantProduct::init(1_000_000, 1_000_000, 0, 100, None).unwrap();
+        let mut b = ConstantProduct::init(1_000_000, 1_000_000, 0, 100, None).unwrap();
+        let x_in = a.swap(LiquidityPair::X, 100_000, 0).unwrap();
+        let y_in = b.swap(LiquidityPair::Y, 100_000, 0).unwrap();
+        assert_eq!(x_in.withdraw, y_in.withdraw);
+        assert_eq!(a.x, b.y);
+        assert_eq!(a.y, b.x);
     }
 
     #[test]
